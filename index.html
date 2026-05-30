@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>No-Loss Auction — Stellar Soroban</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/src/style.css"/>
+</head>
+<body>
+
+<!-- Ambient glows -->
+<div class="glow glow-1"></div>
+<div class="glow glow-2"></div>
+
+<!-- Page loader -->
+<div id="page-loader">
+  <div class="big-spinner"></div>
+  <p>Connecting to Stellar Testnet…</p>
+</div>
+
+<!-- Toast container -->
+<div id="toast-container"></div>
+
+<!-- Auction detail modal -->
+<div class="modal-overlay" id="auction-modal">
+  <div class="modal">
+    <button class="modal-close" id="modal-close-btn">×</button>
+    <div id="modal-content">Loading…</div>
+  </div>
+</div>
+
+<!-- ── Header ── -->
+<header>
+  <div class="logo">
+    <div class="logo-dot"></div>
+    NO-LOSS AUCTION
+  </div>
+  <div class="wallet-bar">
+    <input class="wallet-input" id="secret-key" type="password"
+           placeholder="Secret key (S…)" autocomplete="off"/>
+    <button class="btn btn-sm btn-secondary" id="connect-btn">Connect</button>
+    <span id="wallet-status">Not connected</span>
+  </div>
+</header>
+
+<!-- ── Main ── -->
+<main>
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-text">
+      <h1>Bid without<br><span class="accent">losing.</span></h1>
+      <p>Outbid? Your tokens come back instantly. Only the winner ever pays.</p>
+    </div>
+    <div class="stats-row">
+      <div class="stat">
+        <div class="stat-value" id="stat-total">—</div>
+        <div class="stat-label">Auctions</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value" id="stat-active">—</div>
+        <div class="stat-label">Live</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value" id="stat-finalized">—</div>
+        <div class="stat-label">Finalized</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" data-tab="auctions">All Auctions</button>
+    <button class="tab" data-tab="create">Create Auction</button>
+    <button class="tab" data-tab="finalize">Finalize / Lookup</button>
+  </div>
+
+  <!-- Panel: Auctions -->
+  <div class="panel active" id="panel-auctions">
+    <div class="panel-header">
+      <p id="auction-subtitle" class="muted small">Loading…</p>
+      <button class="btn btn-sm btn-secondary" id="refresh-btn">↻ Refresh</button>
+    </div>
+    <div class="auction-grid" id="auction-grid"></div>
+  </div>
+
+  <!-- Panel: Create -->
+  <div class="panel" id="panel-create">
+    <div class="form-grid">
+      <div class="form-card">
+        <h2>Create Auction</h2>
+        <p class="form-desc muted">List an item for bidding. You cannot bid on your own auction.</p>
+
+        <div class="field">
+          <label>Item Name</label>
+          <input id="create-item" type="text" placeholder="e.g. Vintage Kora"/>
+        </div>
+        <div class="field">
+          <label>Duration (hours)</label>
+          <input id="create-duration" type="number" min="1" max="720" value="24"/>
+        </div>
+        <div class="field">
+          <label>Your Secret Key</label>
+          <input id="create-secret" type="password" placeholder="S… (signs this transaction only)"/>
+        </div>
+        <button class="btn btn-primary" id="create-btn">Create Auction →</button>
+      </div>
+
+      <div class="form-card info-card">
+        <h2>How it works</h2>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">1</div>
+            <div>
+              <strong>Seller creates auction</strong>
+              <p class="muted small">Item listed with a duration. ID auto-assigned.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <div>
+              <strong>Bidders place bids</strong>
+              <p class="muted small">Each bid must exceed the current highest. Outbid? Refunded instantly on-chain.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <div>
+              <strong>Winner pays, seller receives</strong>
+              <p class="muted small">After time expires, anyone can finalize. Winning bid transfers to seller.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Panel: Finalize / Lookup -->
+  <div class="panel" id="panel-finalize">
+    <div class="form-grid">
+      <div class="form-card">
+        <h2>Finalize Auction</h2>
+        <p class="form-desc muted">Settle an ended auction. The winning bid is transferred to the seller.</p>
+        <div class="field">
+          <label>Auction ID</label>
+          <input id="finalize-id" type="number" min="1" placeholder="e.g. 1"/>
+        </div>
+        <div class="field">
+          <label>Your Secret Key</label>
+          <input id="finalize-secret" type="password" placeholder="S…"/>
+        </div>
+        <button class="btn btn-danger" id="finalize-btn">Finalize →</button>
+      </div>
+
+      <div class="form-card">
+        <h2>Lookup Auction</h2>
+        <p class="form-desc muted">Check any auction's current status and highest bid.</p>
+        <div class="field">
+          <label>Auction ID</label>
+          <input id="lookup-id" type="number" min="1" placeholder="e.g. 1"/>
+        </div>
+        <button class="btn btn-secondary" id="lookup-btn">Look Up →</button>
+        <div id="lookup-result" style="margin-top:16px"></div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
